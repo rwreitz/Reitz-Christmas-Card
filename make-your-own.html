@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make your own Christmas card</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui;color:#fcf2df;background:#122b24;margin:0;padding:28px}main{max-width:580px;margin:auto;background:#1b3b32;border:1px solid #4e6c5c;border-radius:18px;padding:28px}h1{font:2.5rem Georgia;margin:0 0 12px}label{display:block;font-weight:600;margin-top:18px}input,textarea{display:block;width:100%;margin:6px 0;padding:10px;font:inherit;border-radius:8px;border:1px solid #8eab9b;background:#faf3e4;color:#152920}textarea{min-height:80px}button{margin-top:15px;background:#f4ce84;color:#282013;border:0;border-radius:8px;padding:12px 18px;font:600 1rem system-ui;cursor:pointer}a{color:#ffe0a1}small{display:block;margin-top:12px}#status{min-height:1.3em}
+</style>
+<main>
+<a href="./">See the Reitz family card</a>
+<h1>Make your own Christmas card</h1>
+<p>Choose your own photo and an optional recorded greeting. Nothing is uploaded; your browser creates a standalone HTML card you can download.</p>
+<form id="maker">
+<label>Family or sender name<input id="sender" required maxlength="90" placeholder="The Smith family"></label>
+<label>Greeting<textarea id="message" required maxlength="500">Merry Christmas and Happy New Year!</textarea></label>
+<label>Photo (JPEG, PNG, or WebP)<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+<label>Optional audio greeting (MP3, WAV, Ogg, M4A)<input id="voice" type="file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/ogg,audio/mp4,audio/x-m4a,.m4a"></label>
+<button type="submit">Download my card</button>
+<small>Use photos and audio you have permission to share. Files are limited to 12 MB each.</small>
+<p id="status" role="status"></p>
+</form>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+const safe=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uri=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+const cleanPhoto=async f=>{const img=await createImageBitmap(f), c=document.createElement('canvas');
+ const scale=Math.min(1,1600/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();return c.toDataURL('image/webp',.9)};
+get('maker').addEventListener('submit',async e=>{
+ e.preventDefault(); const status=get('status'), p=get('photo').files[0], a=get('voice').files[0];
+ if(!p||!['image/png','image/jpeg','image/webp'].includes(p.type)){status.textContent='Choose a JPEG, PNG, or WebP photo.';return}
+ const audioType=a && (['audio/mpeg','audio/wav','audio/x-wav','audio/ogg','audio/mp4','audio/x-m4a'].includes(a.type)?a.type:/\.m4a$/i.test(a.name)?'audio/mp4':'');
+ if(a&&!audioType){status.textContent='Choose a supported audio file.';return}
+ if([p,a].some(f=>f&&f.size>12*1024*1024)){status.textContent='Please keep each file under 12 MB.';return}
+ status.textContent='Preparing your card…';
+ try{
+ const [photo, raw]=await Promise.all([cleanPhoto(p),a?uri(a):'']);
+ const audio=a?'data:'+audioType+';base64,'+raw.split(',')[1]:'';
+ const greeting=safe(get('message').value), name=safe(get('sender').value);
+ const page='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Christmas card</title><style>body{margin:0;padding:24px;background:radial-gradient(ellipse at top,#285b48,#102b25);color:#fff5da;text-align:center;font-family:Georgia,serif}main{max-width:760px;margin:auto}img{width:100%;max-height:70vh;object-fit:contain;border-radius:18px}p{white-space:pre-wrap;font-size:clamp(1.4rem,5vw,2.8rem)}audio{max-width:100%}</style><main><p>'+greeting+'</p><img alt="Holiday photo" src="'+photo+'"><h1>From '+name+'</h1>'+(audio?'<audio controls src="'+audio+'" aria-label="Recorded Christmas greeting"></audio>':'')+'</main></html>';
+ const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'})), link=document.createElement('a');link.href=url;link.download='my-christmas-card.html';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Your card was downloaded.';
+ }catch{status.textContent='I couldn’t read that file. Try another photo or recording.'}
+});
+</script>
+</html>
