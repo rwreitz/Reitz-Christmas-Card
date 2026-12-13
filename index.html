@@ -68,7 +68,7 @@ main{width:min(91.39svh - 217px,57vw,1199px)}
 <option value="classic">Classic Evergreen</option>
 </select></div>
 <div><button id="prev" aria-label="Previous song">❮</button><button id="play">▶　Play</button><button id="next" aria-label="Next song">❯</button><input type="range" min="0" max="1000" step="1" value="0" aria-label="Seek in song"><time>0:00</time><select id="mode" aria-label="Playback mode"><option value="all">Play all</option><option value="one">Play once</option><option value="loop">Repeat song</option></select></div>
-<button id="idlePets" style="height:29px;font-size:14px;justify-self:center;padding:0 16px" aria-pressed="false">Tap to hear Cherry &amp; Garfield</button><small>AI singing · DiffSinger · 绮萱 (Qixuan) &nbsp;❄&nbsp; OpenVPI vocoder</small></section><audio preload=auto></audio>
+<nav style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px"><a id="pale" href="https://reitz-christmas-2026.jtfromstl.chatgpt.site/pale-blue-dot.html" style="background:#102840;color:#ebf9ff;border:1px solid #78b7e2;border-radius:30px;padding:5px 12px;text-decoration:none;font:14px Georgia"><span style="color:#9ee4ff;text-shadow:0 0 9px #53caff">●</span> Pale Blue Dot ↗</a><a href="mailto:rwreitz@gmail.com" style="background:#102840;color:#ebf9ff;border:1px solid #78b7e2;border-radius:30px;padding:5px 12px;text-decoration:none;font:14px Georgia">Email Rob</a><button id="idlePets" style="height:29px;font-size:14px;justify-self:center;padding:0 16px" aria-pressed="false">Tap to hear Cherry &amp; Garfield</button></nav><small>AI singing · DiffSinger · 绮萱 (Qixuan) &nbsp;❄&nbsp; OpenVPI vocoder</small></section><audio preload=auto></audio>
 <script>
 const backgroundMenu=document.getElementById('theme');
 function syncTheme(){
@@ -557,4 +557,4 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');requestAnimationFra
  if(catAudio){catAudio.addEventListener('statechange',()=>schedule(true));schedule(true)}
  else toggle.hidden=true;
 })();
-</script></body></html>
+</script><script>const paleLink=document.getElementById('pale');if(location.protocol!=='file:')paleLink.href='pale-blue-dot.html';paleLink.addEventListener('click',()=>{paleLink.hash=location.hash;song.pause();cancelGreeting();quietPets()})</script></body></html>

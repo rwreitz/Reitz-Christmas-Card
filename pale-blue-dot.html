@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pale Blue Dot · Robert Reitz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#edf7ff;background:radial-gradient(ellipse at 50% 22%,#112940,transparent 65%),#030711;min-height:100svh;font:15px system-ui}main{width:min(1100px,94%,135svh);margin:auto;padding:24px 0}nav,footer{display:flex;justify-content:space-between;gap:1em;align-items:center;flex-wrap:wrap}a{color:#b9def7;text-decoration:none;padding:8px 0}a:hover,a:focus-visible{text-decoration:underline}header{text-align:center}h1{font:normal clamp(30px,5vw,62px) Georgia;letter-spacing:.13em;margin:16px 0 8px}p{color:#a1cce8;font-size:12px;letter-spacing:.3em;text-transform:uppercase;margin:0 0 26px}
+video{display:block;background:#010307;width:100%;aspect-ratio:16/9;box-shadow:0 0 0 1px #89c3e541,0 24px 70px #0008;border-radius:10px}section{display:flex;overflow:auto;gap:8px;padding:18px 0}button{background:#0b1929;border:1px solid #30506b;color:#e4eff9;padding:10px 14px;white-space:nowrap;border-radius:24px;cursor:pointer}button:hover,button[aria-current=true]{background:#194668;border-color:#9edeff}footer{color:#9eb0c5;font-size:13px}b{color:#96d6ff;margin-right:7px}nav{font-size:14px}@media(max-width:700px){section{flex-wrap:wrap;justify-content:center}main{padding-top:12px}h1{margin-top:40px}footer{justify-content:center;text-align:center}}
+</style></head><body><main>
+<nav><a id="back" href="./">← Christmas card</a><a href="https://youtu.be/AC7a4vwvsjM" target="_blank" rel="noopener">Original on YouTube ↗</a></nav>
+<header><h1>Pale Blue Dot</h1><p>Robert Reitz</p></header>
+<video controls playsinline preload="metadata" poster="earth.jpg" aria-label="Pale Blue Dot by Robert Reitz"><track kind="captions" label="English" srclang="en" src="song.vtt"><a href="pale-earth.mp4">Watch the film</a></video>
+<section aria-label="Jump to a chapter"></section>
+<footer><span>Remastered recording · Earth flybys · Earth imagery courtesy of NASA</span><a href="pale-earth.mp4" download="Pale-Blue-Dot-Earth-Flybys.mp4">Download web version ↓</a></footer>
+<script>
+document.getElementById('back').hash=location.hash;
+const v=document.querySelector('video'),chapters=[[0,'Sunbeam'],[44,'Family'],[97,'Our only home'],[157,'Astronomy'],[232,'The cosmic sea'],[292,'One point of light']];
+const status=document.createElement('div');
+status.setAttribute('role','status');status.style.cssText='text-align:center;color:#bbe1ff;margin:12px 0';
+status.textContent='Loading film…';v.after(status);
+let pending=0;
+async function prepare(){
+ try{
+  const response=await fetch('pale-earth.mp4');
+  if(!response.ok) throw Error();
+  const blob=await response.blob();
+  if(blob.size!==17745568)throw Error();
+  v.src=URL.createObjectURL(blob.slice(0,blob.size,'video/mp4'));
+ }catch{v.src='pale-earth.mp4'}
+ v.onloadedmetadata=()=>{status.hidden=true;if(pending){v.currentTime=pending;v.play().catch(()=>{})}};
+ v.onerror=()=>{status.hidden=false;status.textContent='Use the download link below to play the film.'}
+}
+prepare();
+const buttons=chapters.map(([time,name])=>{let b=document.createElement('button');b.innerHTML='<b>'+Math.floor(time/60)+':'+String(time%60).padStart(2,'0')+'</b>'+name;b.onclick=()=>{pending=time;if(v.readyState){v.currentTime=time;v.play()}else status.textContent="Loading "+name+"…"};document.querySelector('section').append(b);return b});
+v.ontimeupdate=()=>buttons.forEach((b,i)=>b.setAttribute('aria-current',v.currentTime>=chapters[i][0]&&v.currentTime<(chapters[i+1]?.[0]??Infinity)));
+</script></main></body></html>
